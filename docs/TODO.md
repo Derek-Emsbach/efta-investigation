@@ -8,6 +8,18 @@
 
 ---
 
+## Location Timeline (day-by-day) — started 2026-12-11
+
+**Goal:** Private, scrollable day-by-day timeline of where each named person was, every fact sourced and graded. Decisions (Derek, 2026-12-11): build inside this platform; private dashboard first, publish facts one at a time after review; first data set is flight logs + dated corpus emails; no "suspect" label in data model or UI.
+
+- [x] Step 1: data model — migration `029_timeline_sourcing.sql` (source grades, external source link, date precision, birth/death dates), shared types, MCP `add_entity_location` requires a source
+- [ ] **Derek: run migration 029 in Supabase**
+- [ ] Step 2: load flight logs + dated corpus emails as sourced sightings for existing entities
+- [ ] Step 3: day-view UI in dashboard (date jump, person/location filters, source + evidence image per entry, co-location flags; `planned_travel` excluded from co-location)
+- [ ] Step 4: per-entity timeline, status and attached media on profiles; then widen to public bios, news, independent research
+
+---
+
 ## Phase 5: Polish & Scale (Target: Weeks 7-8)
 
 **Goal:** Production-ready, visually striking, performant.

@@ -62,11 +62,11 @@ datasets 1──────────M documents 1─────M document_v
 |-------|---------|-------------|
 | `datasets` | DS1-12 collections | `number` (UNIQUE), `status`, `priority`, `reviewed_count` |
 | `investigations` | Case threads | `name` (UNIQUE), `status`, `open_questions` TEXT[] |
-| `entities` | Persons, orgs, properties, trusts | `name` (UNIQUE), `tier` (1-6), `entity_type`, `slug` (UNIQUE), `financial_summary` JSONB, `profile_published` BOOLEAN, `search_vector` TSVECTOR, `external_urls` JSONB |
+| `entities` | Persons, orgs, properties, trusts | `name` (UNIQUE), `tier` (1-6), `entity_type`, `slug` (UNIQUE), `financial_summary` JSONB, `profile_published` BOOLEAN, `search_vector` TSVECTOR, `external_urls` JSONB, `birth_date` / `death_date` (+ `_precision`), `birth_place` |
 | `documents` | Every ingested file (~1.37M rows) | `bates_number` (UNIQUE), `dataset_id` FK, `severity`, `processing_status`, `forensic_metadata` JSONB, `flags` TEXT[], `current_version`, `search_vector` TSVECTOR |
 | `events` | Timeline entries | `date`, `event_type`, `location_id` FK, `investigation_id` FK |
 | `locations` | Physical places | `name`, `location_type`, `latitude`/`longitude`, `owner_entity_id` FK |
-| `entity_sightings` | Entity at location on date | `entity_id`, `location_id`, `date`, `sighting_type`, `confidence`, `with_entities` UUID[] |
+| `entity_sightings` | Entity at location on date | `entity_id`, `location_id`, `date`, `sighting_type`, `confidence`, `with_entities` UUID[], `document_id` / `external_source_id` (one required), `source_grade`, `date_precision`, `date_end`, `is_published` |
 
 ### Junction Tables
 
@@ -117,7 +117,7 @@ datasets 1──────────M documents 1─────M document_v
 
 | Table | Purpose | Key Columns |
 |-------|---------|-------------|
-| `external_sources` | Wikipedia, news, court records per entity | `entity_id` FK, `source_type`, `source_url`, `verification_status` |
+| `external_sources` | Wikipedia, news, court records per entity | `entity_id` FK, `source_type`, `source_url`, `archive_url`, `screenshot_r2_key`, `source_grade`, `verification_status` |
 | `external_events` | Events from external sources | `entity_id` FK, `date`, `source_id` FK |
 | `research_platforms` | Global registry of research tools | `name` (UNIQUE), `url`, `source_type`, `person_page_template` |
 | `external_entities` | Cross-reference from external registries | `source`, `external_id`, `name`, `entity_id` FK (optional) |
@@ -203,6 +203,7 @@ datasets 1──────────M documents 1─────M document_v
 | 015b | `015b_fix_fuzzy_rpcs.sql` | Fix fuzzy search to include aliases |
 | 015c | `015c_fix_fuzzy_rpcs_v2.sql` | Fix `similarity()` return type casting |
 | 016 | `016_publication.sql` | `stories`, `story_entities`, `story_citations`, `case_files`, `case_file_entities`, `open_questions` tables + entity `slug`, `financial_summary`, `profile_published` columns |
+| 029 | `029_timeline_sourcing.sql` | Timeline sourcing: `source_grade` + archive/screenshot on `external_sources`; external source link, grade, date precision/range, publish gate and new types on `entity_sightings`; birth/death dates on `entities` |
 
 **Note:** `schema.sql` contains the core tables (datasets through suspect_watchlist) but does NOT include migration-only tables (document_images, image_entities, image_locations, profiles, external_sources, external_events, research_platforms, external_entities). Both must be run for a complete database.
 

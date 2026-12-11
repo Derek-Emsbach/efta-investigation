@@ -40,6 +40,21 @@ Records placing an entity at a specific location on a specific date, citing the 
 | `with_entities` | UUID[] | Other entities present at same time |
 | `document_id` | UUID FK | Source document for this sighting |
 
+**Added in migration 029 (timeline sourcing):**
+
+| Column | Type | Purpose |
+|--------|------|---------|
+| `external_source_id` | UUID FK | `external_sources` row, when the source is outside the EFTA corpus |
+| `source_grade` | TEXT | `document` (primary record), `reporting` (outlet with editorial standards), `unverified` (social, forum, independent claim). Grades the source, not the person |
+| `date_end`, `date_precision` | DATE, TEXT | Ranges and non-day-exact dates (`day`, `month`, `year`, `approximate`) |
+| `location_text` | TEXT | Place as the source states it, when no `locations` row fits yet |
+| `page_number`, `image_id` | INTEGER, UUID FK | Page and extracted image that show the evidence |
+| `is_published` | BOOLEAN | Default false. Timeline facts are private until individually reviewed |
+
+Rules: every new sighting must cite `document_id` or `external_source_id` (CHECK constraint). `planned_travel` records stated intent only and must never be counted as presence in co-location queries. New sighting types: `planned_travel`, `meeting`, `event_attendance`, `public_appearance`, `media_sighting`.
+
+Entities also gained `birth_date`, `death_date` (each with a `_precision` column) and `birth_place`. The timeline's earliest day is the minimum `birth_date`.
+
 ### `image_locations` — Image ↔ Location Tagging (Migration 011)
 
 Links extracted images to locations (e.g., a photo identified as being at a specific property).
