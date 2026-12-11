@@ -6,7 +6,11 @@ const SIGHTING_TYPES = [
   'flight_departure', 'flight_arrival', 'present_at', 'email_sent_from',
   'court_appearance', 'photo_at', 'financial_transaction', 'phone_call',
   'text_message', 'witness_testimony', 'document_reference', 'residence',
+  'planned_travel', 'meeting', 'event_attendance', 'public_appearance', 'media_sighting',
 ] as const;
+
+const SOURCE_GRADES = ['document', 'reporting', 'unverified'] as const;
+const DATE_PRECISIONS = ['day', 'month', 'year', 'approximate'] as const;
 
 const CONFIDENCE_LEVELS = ['confirmed', 'likely', 'possible', 'inferred'] as const;
 
@@ -128,11 +132,22 @@ export function registerSightingTools(server: McpServer) {
         description: z.string().optional(),
         with_entities: z.array(z.string().uuid()).optional().describe('Other entities present at the same time'),
         document_id: z.string().uuid().optional().describe('Source document for this sighting'),
+        external_source_id: z.string().uuid().optional().describe('external_sources row backing this sighting, when the source is outside the EFTA corpus'),
+        source_grade: z.enum(SOURCE_GRADES).default('document').describe('document = primary record, reporting = outlet with editorial standards, unverified = social/forum/independent claim'),
+        date_end: z.string().optional().describe('End date for a stay or range (ISO format)'),
+        date_precision: z.enum(DATE_PRECISIONS).default('day').describe('How exact the date is. For month/year pass the first day of the period as date'),
+        page_number: z.number().int().positive().optional().describe('Page of document_id that carries the fact'),
+        image_id: z.string().uuid().optional().describe('document_images row showing the evidence'),
         metadata: z.record(z.unknown()).optional(),
       },
     },
-    async ({ entity_id, location_id, date, sighting_type, confidence, time_start, time_end, time_precision, description, with_entities, document_id, metadata }) => {
+    async ({ entity_id, location_id, date, sighting_type, confidence, time_start, time_end, time_precision, description, with_entities, document_id, external_source_id, source_grade, date_end, date_precision, page_number, image_id, metadata }) => {
       const sb = getSupabase();
+
+      // Every fact needs a source (also enforced by entity_sightings_has_source_check).
+      if (!document_id && !external_source_id) {
+        return errorResponse('A sighting needs a source: pass document_id or external_source_id.');
+      }
 
       // Validate entity and location exist
       const [entityCheck, locationCheck] = await Promise.all([
@@ -155,6 +170,12 @@ export function registerSightingTools(server: McpServer) {
           description,
           with_entities: with_entities ?? [],
           document_id,
+          external_source_id,
+          source_grade,
+          date_end,
+          date_precision,
+          page_number,
+          image_id,
           metadata: metadata ?? {},
         })
         .select('id')

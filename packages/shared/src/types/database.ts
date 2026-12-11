@@ -46,6 +46,9 @@ export type SightingType =
   | 'flight_departure' | 'flight_arrival' | 'present_at' | 'email_sent_from'
   | 'court_appearance' | 'photo_at' | 'financial_transaction' | 'phone_call'
   | 'text_message' | 'witness_testimony' | 'document_reference' | 'residence'
+  | 'planned_travel' | 'meeting' | 'event_attendance' | 'public_appearance' | 'media_sighting'
+/** How strong the source behind a fact is. Not a statement about the person. */
+export type SourceGrade = 'document' | 'reporting' | 'unverified'
 export type SightingConfidence = 'confirmed' | 'likely' | 'possible' | 'inferred'
 export type TimePrecision = 'exact' | 'approximate' | 'day' | 'am_pm'
 
@@ -143,6 +146,11 @@ export interface Entity {
   financial_summary: Record<string, unknown>
   profile_published: boolean
   video_links: VideoLink[]
+  birth_date: string | null
+  birth_date_precision: DatePrecision | null
+  birth_place: string | null
+  death_date: string | null
+  death_date_precision: DatePrecision | null
   metadata: Record<string, unknown>
   created_at: string
   updated_at: string
@@ -339,6 +347,14 @@ export interface EntitySighting {
   description: string | null
   with_entities: string[]
   document_id: string | null
+  external_source_id: string | null
+  source_grade: SourceGrade
+  date_end: string | null
+  date_precision: DatePrecision
+  location_text: string | null
+  page_number: number | null
+  image_id: string | null
+  is_published: boolean
   metadata: Record<string, unknown>
   created_at: string
 }
@@ -436,7 +452,10 @@ export interface SuspectWatchlist {
 // EXTERNAL SOURCES
 // ============================================================
 
-export type SourceType = 'wikipedia' | 'news_article' | 'court_record' | 'flight_log' | 'public_record' | 'financial_disclosure'
+export type SourceType =
+  | 'wikipedia' | 'news_article' | 'court_record' | 'flight_log' | 'public_record' | 'financial_disclosure'
+  | 'foia_release' | 'government_release' | 'book' | 'tv_broadcast' | 'video'
+  | 'photo_archive' | 'social_media' | 'independent_research' | 'other'
 export type VerificationStatus = 'verified' | 'unverified' | 'disputed' | 'retracted'
 
 export interface ExternalSource {
@@ -450,6 +469,10 @@ export interface ExternalSource {
   summary: string | null
   published_date: string | null
   thumbnail_url: string | null
+  archive_url: string | null
+  screenshot_r2_key: string | null
+  author: string | null
+  source_grade: SourceGrade
   retrieved_at: string
   verification_status: VerificationStatus
   verified_by: string | null

@@ -15,6 +15,15 @@ const SOURCE_TYPE_LABELS: Record<SourceType, string> = {
   flight_log: 'Flight Log',
   public_record: 'Public Record',
   financial_disclosure: 'Financial',
+  foia_release: 'FOIA Release',
+  government_release: 'Government Release',
+  book: 'Book',
+  tv_broadcast: 'TV Broadcast',
+  video: 'Video',
+  photo_archive: 'Photo Archive',
+  social_media: 'Social Media',
+  independent_research: 'Independent Research',
+  other: 'Other',
 }
 
 const SOURCE_TYPE_COLORS: Record<SourceType, string> = {
@@ -24,6 +33,15 @@ const SOURCE_TYPE_COLORS: Record<SourceType, string> = {
   flight_log: 'bg-success/10 text-success',
   public_record: 'bg-text-secondary/10 text-text-secondary',
   financial_disclosure: 'bg-tier-3/10 text-tier-3',
+  foia_release: 'bg-critical/10 text-critical',
+  government_release: 'bg-critical/10 text-critical',
+  book: 'bg-warning/10 text-warning',
+  tv_broadcast: 'bg-warning/10 text-warning',
+  video: 'bg-info/10 text-info',
+  photo_archive: 'bg-info/10 text-info',
+  social_media: 'bg-text-secondary/10 text-text-secondary',
+  independent_research: 'bg-text-secondary/10 text-text-secondary',
+  other: 'bg-text-secondary/10 text-text-secondary',
 }
 
 function formatDate(dateStr: string | null): string {
